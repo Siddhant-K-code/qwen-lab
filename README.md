@@ -2,7 +2,7 @@
 
 Five experiments on [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), served by vLLM on one rented NVIDIA RTX PRO 6000 (96 GB). Each one starts from something people argued about in the model's first week.
 
-Write-up: [Qwen4 told itself to wait. Then it checked again.](https://siddhantkhare.com/writing/qwen4-told-itself-to-wait) Full numbers: [REPORT.md](REPORT.md).
+Write-up: [Nine strange things Qwen4 did on one rented GPU](https://siddhantkhare.com/writing/nine-strange-things-qwen4-did) Full numbers: [REPORT.md](REPORT.md).
 
 ![After an echo of its earlier reasoning, Qwen4 polls again 98% of the time](results/charts/polling-echo.png)
 
