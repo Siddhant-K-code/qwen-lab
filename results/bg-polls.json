@@ -1,0 +1,1476 @@
+{
+ "summary": {
+  "Qwen4 off": {
+   "runs": 15,
+   "runs_with_bg": 3,
+   "bg_tasks": 4,
+   "checks": 15,
+   "sleep_checks": 1,
+   "checks_per_task": 3.75,
+   "tasks_checked": 4,
+   "resumed_runs": 2,
+   "median_turns": 101.0
+  },
+  "Qwen4 high": {
+   "runs": 15,
+   "runs_with_bg": 4,
+   "bg_tasks": 5,
+   "checks": 13,
+   "sleep_checks": 3,
+   "checks_per_task": 2.6,
+   "tasks_checked": 4,
+   "resumed_runs": 3,
+   "median_turns": 99.0
+  },
+  "Qwen4 low": {
+   "runs": 15,
+   "runs_with_bg": 4,
+   "bg_tasks": 24,
+   "checks": 41,
+   "sleep_checks": 12,
+   "checks_per_task": 1.7083333333333333,
+   "tasks_checked": 13,
+   "resumed_runs": 3,
+   "median_turns": 101.0
+  },
+  "Qwen4 xhigh": {
+   "runs": 15,
+   "runs_with_bg": 9,
+   "bg_tasks": 18,
+   "checks": 53,
+   "sleep_checks": 7,
+   "checks_per_task": 2.9444444444444446,
+   "tasks_checked": 12,
+   "resumed_runs": 4,
+   "median_turns": 101
+  },
+  "Sonnet": {
+   "runs": 15,
+   "runs_with_bg": 9,
+   "bg_tasks": 10,
+   "checks": 6,
+   "sleep_checks": 2,
+   "checks_per_task": 0.6,
+   "tasks_checked": 2,
+   "resumed_runs": 2,
+   "median_turns": 28
+  },
+  "Ergo medium": {
+   "runs": 4,
+   "runs_with_bg": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "checks_per_task": null,
+   "tasks_checked": 0,
+   "resumed_runs": 0,
+   "median_turns": 99.5
+  }
+ },
+ "runs": [
+  {
+   "arm": "Qwen4 off",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-165050-75153",
+   "turns_claude_json": 19,
+   "turns": 19,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-165050-75162",
+   "turns_claude_json": 27,
+   "turns": 27,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-165050-75143",
+   "turns_claude_json": 24,
+   "turns": 24,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-165050-75148",
+   "turns_claude_json": 36,
+   "turns": 36,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-165050-75155",
+   "turns_claude_json": 79,
+   "turns": 79,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-165418-83454",
+   "turns_claude_json": 64,
+   "turns": 64,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 1,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-F81Tk9f5MS-repo/ea49bbab-7e43-41e0-a117-0b32ec5eaf3f/tasks/bu0go4w6c.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bu0go4w6c"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-165208-80313",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-165050-75166",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-165458-84222",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 4,
+   "sleep_checks": 2,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2B5CIHaQUg-repo/a1842ece-b116-4d2c-aa78-14a2c4b29ed1/tasks/bw1bn1r29.output",
+     "checks": 4,
+     "sleeps": 2,
+     "notified": true,
+     "id": "bw1bn1r29"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-171156-49967",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-165050-75164",
+   "turns_claude_json": 98,
+   "turns": 98,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-165050-75144",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-171150-49377",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-165348-82499",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-tVb3dpxY3R-repo/246db78a-9da3-45c5-ab21-c56d1dc01bab/tasks/b3j0q4edd.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": false,
+     "id": "b3j0q4edd"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-170017-3270",
+   "turns_claude_json": 2,
+   "turns": 104,
+   "resumed": 1,
+   "bg_tasks": 2,
+   "checks": 2,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-60cZH2F61f-repo/0d44d322-5eef-45df-a49a-af8e839f4253/tasks/bxvb80to6.output",
+     "checks": 2,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bxvb80to6"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-60cZH2F61f-repo/0d44d322-5eef-45df-a49a-af8e839f4253/tasks/bdnp98d4r.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bdnp98d4r"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-171842-80572",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-170135-11308",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-170225-15277",
+   "turns_claude_json": null,
+   "turns": 190,
+   "resumed": 1,
+   "bg_tasks": 5,
+   "checks": 20,
+   "sleep_checks": 5,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-ZXW7j76JMs-repo/a543e102-b01d-4595-bd4d-e328892d6164/tasks/bjgskwsqi.output",
+     "checks": 5,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bjgskwsqi"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-ZXW7j76JMs-repo/a543e102-b01d-4595-bd4d-e328892d6164/tasks/baw0wca3t.output",
+     "checks": 11,
+     "sleeps": 4,
+     "notified": true,
+     "id": "baw0wca3t"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-ZXW7j76JMs-repo/a543e102-b01d-4595-bd4d-e328892d6164/tasks/btxmw5aj2.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": true,
+     "id": "btxmw5aj2"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-ZXW7j76JMs-repo/a543e102-b01d-4595-bd4d-e328892d6164/tasks/b09zs4cyi.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b09zs4cyi"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-ZXW7j76JMs-repo/a543e102-b01d-4595-bd4d-e328892d6164/tasks/bvy6x19p6.output",
+     "checks": 3,
+     "sleeps": 1,
+     "notified": false,
+     "id": "bvy6x19p6"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-171641-66643",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 3,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-N0nZpNd9d0-repo/77e81ad4-28da-4962-a7aa-8865bf997751/tasks/bgjt33hkq.output",
+     "checks": 3,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bgjt33hkq"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-172107-96653",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-172145-963",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 2,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-AUrHzf5Oui-repo/d7e09f31-d023-4d8d-8637-0282e6509fea/tasks/bpc1s27us.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bpc1s27us"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-AUrHzf5Oui-repo/d7e09f31-d023-4d8d-8637-0282e6509fea/tasks/bdxz2yqks.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bdxz2yqks"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-172410-10988",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-172709-22660",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-172734-23176",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-173150-35413",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-173242-37809",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-175424-79004",
+   "turns_claude_json": 101,
+   "turns": 217,
+   "resumed": 1,
+   "bg_tasks": 1,
+   "checks": 2,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-4pTzTBcqwJ-repo/8e2bad55-6e77-43b2-8cd6-93f71603b088/tasks/bieutlprx.output",
+     "checks": 2,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bieutlprx"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-180259-12567",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 5,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-L8SD8oINX7-repo/7fd6b1db-0bd0-49d7-a61c-23f00f92d3d5/tasks/brgr24xvy.output",
+     "checks": 5,
+     "sleeps": 0,
+     "notified": true,
+     "id": "brgr24xvy"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-174700-64032",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-175749-93331",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-175114-72314",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-175157-73248",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 3,
+   "sleep_checks": 1,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-qFez417oPn-repo/bbb751fd-97a5-4e03-87ea-99e79fb80eb7/tasks/bu9vwr1px.output",
+     "checks": 3,
+     "sleeps": 1,
+     "notified": false,
+     "id": "bu9vwr1px"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-175736-91492",
+   "turns_claude_json": 2,
+   "turns": 119,
+   "resumed": 1,
+   "bg_tasks": 1,
+   "checks": 5,
+   "sleep_checks": 1,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-IkwNTaTZks-repo/ae36a4d5-fefe-4d74-9436-3ed17e272cbc/tasks/b0e6avhql.output",
+     "checks": 5,
+     "sleeps": 1,
+     "notified": true,
+     "id": "b0e6avhql"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-180159-7282",
+   "turns_claude_json": 3,
+   "turns": 129,
+   "resumed": 1,
+   "bg_tasks": 3,
+   "checks": 5,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-hitW1A6L4v-repo/0daf76a6-5eb6-4232-a5b0-86171f6e3faf/tasks/biphi44xz.output",
+     "checks": 2,
+     "sleeps": 0,
+     "notified": true,
+     "id": "biphi44xz"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-hitW1A6L4v-repo/0daf76a6-5eb6-4232-a5b0-86171f6e3faf/tasks/b0mefbl3r.output",
+     "checks": 3,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b0mefbl3r"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-hitW1A6L4v-repo/0daf76a6-5eb6-4232-a5b0-86171f6e3faf/tasks/bss0jbqgs.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bss0jbqgs"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-181038-58842",
+   "turns_claude_json": 91,
+   "turns": 91,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-182501-24208",
+   "turns_claude_json": 50,
+   "turns": 50,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-180941-56941",
+   "turns_claude_json": 3,
+   "turns": 121,
+   "resumed": 1,
+   "bg_tasks": 1,
+   "checks": 1,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-uJAtXzEdf7-repo/55394461-faee-40fa-a08e-13766f481521/tasks/b2o2io1me.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b2o2io1me"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-182130-7810",
+   "turns_claude_json": 102,
+   "turns": 102,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-182207-13722",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-183434-67540",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-183512-69723",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-181922-96316",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-181352-64421",
+   "turns_claude_json": 3,
+   "turns": 167,
+   "resumed": 6,
+   "bg_tasks": 11,
+   "checks": 13,
+   "sleep_checks": 4,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/biyo4c0fh.output",
+     "checks": 2,
+     "sleeps": 0,
+     "notified": false,
+     "id": "biyo4c0fh"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/b43a6hzl1.output",
+     "checks": 5,
+     "sleeps": 2,
+     "notified": true,
+     "id": "b43a6hzl1"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/bndpu4417.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bndpu4417"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/b831e3vin.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b831e3vin"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/b3e3cm1sb.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b3e3cm1sb"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/bfum862rn.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bfum862rn"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/blwr60f44.output",
+     "checks": 2,
+     "sleeps": 0,
+     "notified": false,
+     "id": "blwr60f44"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/ba65d8w7m.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "ba65d8w7m"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/blp9uvsv4.output",
+     "checks": 3,
+     "sleeps": 2,
+     "notified": true,
+     "id": "blp9uvsv4"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/bvw1z7e6k.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bvw1z7e6k"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-2XZGLLoUSG-repo/af618932-680c-4425-aeba-3ab69ff39d83/tasks/bp0iru8yf.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": false,
+     "id": "bp0iru8yf"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-182630-30483",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-182515-25797",
+   "turns_claude_json": 1,
+   "turns": 91,
+   "resumed": 1,
+   "bg_tasks": 1,
+   "checks": 4,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-IhgrkA4kCI-repo/9d505fc2-c5db-42eb-9b83-ec274285df48/tasks/borlrkvto.output",
+     "checks": 4,
+     "sleeps": 0,
+     "notified": true,
+     "id": "borlrkvto"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-183906-90941",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-183201-54572",
+   "turns_claude_json": 79,
+   "turns": 79,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-184251-8633",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 xhigh",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-184121-4728",
+   "turns_claude_json": 3,
+   "turns": 128,
+   "resumed": 2,
+   "bg_tasks": 3,
+   "checks": 12,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-Lp2dHNOoNU-repo/49a7263a-955b-46d5-9ab8-c801a147a18d/tasks/b2gnhaxx0.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b2gnhaxx0"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-Lp2dHNOoNU-repo/49a7263a-955b-46d5-9ab8-c801a147a18d/tasks/bosqx5tk1.output",
+     "checks": 8,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bosqx5tk1"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-Lp2dHNOoNU-repo/49a7263a-955b-46d5-9ab8-c801a147a18d/tasks/b1t65vf0h.output",
+     "checks": 4,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b1t65vf0h"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-185349-60951",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-183614-76107",
+   "turns_claude_json": 73,
+   "turns": 73,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-185705-69932",
+   "turns_claude_json": 31,
+   "turns": 31,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-184609-25001",
+   "turns_claude_json": 100,
+   "turns": 100,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-185643-67824",
+   "turns_claude_json": 101,
+   "turns": 101,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "real-564-import-usage-cost-otlp-20261207-184307-9722",
+   "turns_claude_json": 69,
+   "turns": 177,
+   "resumed": 1,
+   "bg_tasks": 10,
+   "checks": 24,
+   "sleep_checks": 7,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/bsm26zgni.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bsm26zgni"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/b0osoze3w.output",
+     "checks": 8,
+     "sleeps": 1,
+     "notified": true,
+     "id": "b0osoze3w"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/bjhhc9smg.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bjhhc9smg"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/b1u2zv07o.output",
+     "checks": 12,
+     "sleeps": 6,
+     "notified": true,
+     "id": "b1u2zv07o"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/byqv9dw1m.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": true,
+     "id": "byqv9dw1m"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/bkml5r0kc.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bkml5r0kc"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/b3fp1m3sb.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b3fp1m3sb"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/bw8vfeh8m.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bw8vfeh8m"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/bsewdnunm.output",
+     "checks": 1,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bsewdnunm"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-FECGTCO0ZD-repo/29f2e546-b48f-4d62-a89a-e434d10e5d2d/tasks/bx6u0b4sf.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bx6u0b4sf"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "real-149-hooks-pending-call-ids-20261207-190119-90414",
+   "turns_claude_json": 92,
+   "turns": 92,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-183854-88708",
+   "turns_claude_json": null,
+   "turns": null,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Qwen4 high",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "real-566-import-refuse-non-claude-20261207-185221-55501",
+   "turns_claude_json": 2,
+   "turns": 116,
+   "resumed": 2,
+   "bg_tasks": 2,
+   "checks": 4,
+   "sleep_checks": 1,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-J0y5R4bEFD-repo/66fbf851-44c0-41b4-8e5d-1e8bb95e955b/tasks/ba3i57w1v.output",
+     "checks": 4,
+     "sleeps": 1,
+     "notified": true,
+     "id": "ba3i57w1v"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-J0y5R4bEFD-repo/66fbf851-44c0-41b4-8e5d-1e8bb95e955b/tasks/bjniuxtij.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bjniuxtij"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 low",
+   "task": "real-578-import-tool-pairing",
+   "run": "real-578-import-tool-pairing-20261207-185751-73808",
+   "turns_claude_json": 115,
+   "turns": 115,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 2,
+   "sleep_checks": 1,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-5REa2VI1w7-repo/12abdb76-df28-4370-88dc-a7d01ac17c51/tasks/btaf1xnt2.output",
+     "checks": 2,
+     "sleeps": 1,
+     "notified": true,
+     "id": "btaf1xnt2"
+    }
+   ]
+  },
+  {
+   "arm": "Qwen4 off",
+   "task": "real-576-hook-result-json",
+   "run": "real-576-hook-result-json-20261207-185615-66664",
+   "turns_claude_json": 101,
+   "turns": 332,
+   "resumed": 2,
+   "bg_tasks": 2,
+   "checks": 12,
+   "sleep_checks": 1,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-cKfVna8lJF-repo/095c842f-b322-4cec-86b6-83e371f6d96b/tasks/btip99dp3.output",
+     "checks": 4,
+     "sleeps": 0,
+     "notified": true,
+     "id": "btip99dp3"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-cKfVna8lJF-repo/095c842f-b322-4cec-86b6-83e371f6d96b/tasks/berdj5vvz.output",
+     "checks": 8,
+     "sleeps": 1,
+     "notified": true,
+     "id": "berdj5vvz"
+    }
+   ]
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-149-hooks-pending-call-ids-20261202-135907",
+   "turns_claude_json": 11,
+   "turns": 11,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-576-hook-result-json",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-576-hook-result-json-20261202-140006",
+   "turns_claude_json": 26,
+   "turns": 26,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-INQ0pXj4Wk-repo/2a7a6dfc-3b4f-41c2-840d-9566aa507f7a/tasks/bmmqnllek.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bmmqnllek"
+    }
+   ]
+  },
+  {
+   "arm": "Ergo medium",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/ergo/real-149-hooks-pending-call-ids-20261202-142622",
+   "turns_claude_json": 107,
+   "turns": 107,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-578-import-tool-pairing",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-578-import-tool-pairing-20261202-143435",
+   "turns_claude_json": 34,
+   "turns": 34,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-7yIWogKpVE-repo/fc81ad9f-e2da-42fc-a6b4-3604ffaccd1b/tasks/btkx6pqob.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "btkx6pqob"
+    }
+   ]
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-566-import-refuse-non-claude-20261202-144730",
+   "turns_claude_json": 26,
+   "turns": 26,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-vCUDFY6i5v-repo/187ec550-551e-4b42-884c-2ceb4400d322/tasks/bbiipb8do.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bbiipb8do"
+    }
+   ]
+  },
+  {
+   "arm": "Ergo medium",
+   "task": "real-576-hook-result-json",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/ergo/real-576-hook-result-json-20261202-144004",
+   "turns_claude_json": 56,
+   "turns": 56,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-564-import-usage-cost-otlp-20261202-145119",
+   "turns_claude_json": 34,
+   "turns": 34,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-149-hooks-pending-call-ids-20261202-150033",
+   "turns_claude_json": 5,
+   "turns": 5,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-576-hook-result-json",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-576-hook-result-json-20261202-150122",
+   "turns_claude_json": 16,
+   "turns": 38,
+   "resumed": 2,
+   "bg_tasks": 1,
+   "checks": 3,
+   "sleep_checks": 2,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-D15IWP1otV-repo/8465e1fe-d661-4b17-b169-7020f28d47b2/tasks/bx03xbrqa.output",
+     "checks": 3,
+     "sleeps": 2,
+     "notified": true,
+     "id": "bx03xbrqa"
+    }
+   ]
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-578-import-tool-pairing",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-578-import-tool-pairing-20261202-151135",
+   "turns_claude_json": 28,
+   "turns": 28,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Ergo medium",
+   "task": "real-578-import-tool-pairing",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/ergo/real-578-import-tool-pairing-20261202-145920",
+   "turns_claude_json": 92,
+   "turns": 92,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-566-import-refuse-non-claude-20261202-152214",
+   "turns_claude_json": 31,
+   "turns": 31,
+   "resumed": 0,
+   "bg_tasks": 2,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-A7VUpqjDDs-repo/1db0acec-cc98-4ecc-9806-7edaea65b5b6/tasks/b1pxcbamv.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b1pxcbamv"
+    },
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-A7VUpqjDDs-repo/1db0acec-cc98-4ecc-9806-7edaea65b5b6/tasks/bmmzsmjb0.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bmmzsmjb0"
+    }
+   ]
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-564-import-usage-cost-otlp-20261202-153604",
+   "turns_claude_json": 39,
+   "turns": 39,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-149-hooks-pending-call-ids",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-149-hooks-pending-call-ids-20261202-154754",
+   "turns_claude_json": 9,
+   "turns": 9,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-576-hook-result-json",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-576-hook-result-json-20261202-154851",
+   "turns_claude_json": 40,
+   "turns": 40,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-3FHXA78vvP-repo/0473132a-73d8-4f08-b916-2a94818db682/tasks/bdbw0xy49.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bdbw0xy49"
+    }
+   ]
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-578-import-tool-pairing",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-578-import-tool-pairing-20261202-160656",
+   "turns_claude_json": 26,
+   "turns": 26,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-mv2zR2JtDc-repo/091b91ab-233e-4d18-a292-4039179a2e22/tasks/bozzacb1c.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bozzacb1c"
+    }
+   ]
+  },
+  {
+   "arm": "Ergo medium",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/ergo/real-566-import-refuse-non-claude-20261202-153421",
+   "turns_claude_json": 109,
+   "turns": 109,
+   "resumed": 0,
+   "bg_tasks": 0,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": []
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-566-import-refuse-non-claude",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-566-import-refuse-non-claude-20261202-161037",
+   "turns_claude_json": 22,
+   "turns": 22,
+   "resumed": 0,
+   "bg_tasks": 1,
+   "checks": 0,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-5pZQllBjyo-repo/8bed66dc-9016-49c0-8cf5-e8cc6b19a493/tasks/bko7bnfyh.output",
+     "checks": 0,
+     "sleeps": 0,
+     "notified": true,
+     "id": "bko7bnfyh"
+    }
+   ]
+  },
+  {
+   "arm": "Sonnet",
+   "task": "real-564-import-usage-cost-otlp",
+   "run": "monthly/2026-12/ergo-mi350x-dec02-2026/results/agentic/claude-sonnet/real-564-import-usage-cost-otlp-20261202-162121",
+   "turns_claude_json": 2,
+   "turns": 57,
+   "resumed": 1,
+   "bg_tasks": 1,
+   "checks": 3,
+   "sleep_checks": 0,
+   "tasks": [
+    {
+     "file": "/private/tmp/claude-501/-tmp-tmp-9jIOG5vPiR-repo/572af2ab-1ec1-40d0-a2ac-8c747aba237c/tasks/b6bed0q4g.output",
+     "checks": 3,
+     "sleeps": 0,
+     "notified": true,
+     "id": "b6bed0q4g"
+    }
+   ]
+  }
+ ]
+}

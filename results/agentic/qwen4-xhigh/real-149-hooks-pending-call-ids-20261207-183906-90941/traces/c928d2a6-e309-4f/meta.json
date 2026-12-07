@@ -1,0 +1,20 @@
+{
+  "session_id": "c928d2a6-e309-4f",
+  "started_at": 1796648948.8064919,
+  "ended_at": 1796649739.5234702,
+  "agent_name": "claude-code",
+  "command": "claude-code (startup)",
+  "tool_calls": 122,
+  "total_duration_ms": 790716.9783115387,
+  "attribution": {
+    "os_user": "user",
+    "hostname": "Siddhants-MacBook-Pro.local",
+    "pid": 91213,
+    "ppid": 91188,
+    "agent_provider": "claude-code",
+    "git_branch": "HEAD",
+    "git_commit": "385ba75",
+    "working_dir": "/tmp/tmp.VJ2UjEiWuA/repo"
+  },
+  "conversation_id": "c928d2a6-e309-4f9b-ab1e-89f12a88b209"
+}

@@ -1,0 +1,417 @@
+{
+ "depth": {
+  "low": {
+   "requests": 1234,
+   "median": 374.5,
+   "none": 0.2698541329011345,
+   "runs": 15,
+   "run_median_of_medians": 440,
+   "run_median_none": 0.09523809523809523,
+   "runs_mostly_no_thinking": 2,
+   "buckets": [
+    {
+     "n": 166,
+     "median": 60.0,
+     "none": 0.463855421686747
+    },
+    {
+     "n": 149,
+     "median": 404,
+     "none": 0.2684563758389262
+    },
+    {
+     "n": 141,
+     "median": 973,
+     "none": 0.2198581560283688
+    },
+    {
+     "n": 129,
+     "median": 667,
+     "none": 0.20930232558139536
+    },
+    {
+     "n": 228,
+     "median": 472.5,
+     "none": 0.20175438596491227
+    },
+    {
+     "n": 421,
+     "median": 368,
+     "none": 0.2660332541567696
+    }
+   ]
+  },
+  "high": {
+   "requests": 1150,
+   "median": 520.5,
+   "none": 0.10782608695652174,
+   "runs": 15,
+   "run_median_of_medians": 545,
+   "run_median_none": 0.024096385542168676,
+   "runs_mostly_no_thinking": 1,
+   "buckets": [
+    {
+     "n": 172,
+     "median": 218.0,
+     "none": 0.28488372093023256
+    },
+    {
+     "n": 149,
+     "median": 627,
+     "none": 0.087248322147651
+    },
+    {
+     "n": 135,
+     "median": 527,
+     "none": 0.08888888888888889
+    },
+    {
+     "n": 130,
+     "median": 445.0,
+     "none": 0.09230769230769231
+    },
+    {
+     "n": 244,
+     "median": 454.0,
+     "none": 0.0942622950819672
+    },
+    {
+     "n": 320,
+     "median": 889.5,
+     "none": 0.046875
+    }
+   ]
+  },
+  "xhigh": {
+   "requests": 1496,
+   "median": 282.5,
+   "none": 0.29745989304812837,
+   "runs": 15,
+   "run_median_of_medians": 302,
+   "run_median_none": 0.36633663366336633,
+   "runs_mostly_no_thinking": 1,
+   "buckets": [
+    {
+     "n": 180,
+     "median": 99.5,
+     "none": 0.32222222222222224
+    },
+    {
+     "n": 160,
+     "median": 353.0,
+     "none": 0.175
+    },
+    {
+     "n": 159,
+     "median": 411,
+     "none": 0.18867924528301888
+    },
+    {
+     "n": 155,
+     "median": 235,
+     "none": 0.34838709677419355
+    },
+    {
+     "n": 278,
+     "median": 373.5,
+     "none": 0.30935251798561153
+    },
+    {
+     "n": 564,
+     "median": 335.0,
+     "none": 0.3351063829787234
+    }
+   ]
+  }
+ },
+ "replay": {
+  "high/12/kept/high": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 146.5,
+   "thought": 4,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 151.0
+  },
+  "high/12/kept/low": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 173.5,
+   "thought": 6,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 125.0
+  },
+  "high/12/kept/xhigh": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 280.0,
+   "thought": 5,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 163.0
+  },
+  "high/12/stripped/high": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 1,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 91.0
+  },
+  "high/12/stripped/low": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 2,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 102.5
+  },
+  "high/12/stripped/xhigh": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 1,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 102.0
+  },
+  "high/40/kept/high": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 385.0,
+   "thought": 5,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 194.5
+  },
+  "high/40/kept/low": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 330.0,
+   "thought": 6,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 184.0
+  },
+  "high/40/kept/xhigh": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 338.5,
+   "thought": 6,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 211.5
+  },
+  "high/40/stripped/high": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 101.5
+  },
+  "high/40/stripped/low": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 99.5
+  },
+  "high/40/stripped/xhigh": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 95.0
+  },
+  "high/80/kept/high": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 119.5,
+   "thought": 6,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 150.0
+  },
+  "high/80/kept/low": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 177.0,
+   "thought": 6,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 202.5
+  },
+  "high/80/kept/xhigh": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 190.5,
+   "thought": 6,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 131.0
+  },
+  "high/80/stripped/high": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 97.0
+  },
+  "high/80/stripped/low": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 128.0
+  },
+  "high/80/stripped/xhigh": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-576-hook-result-json-20261207-165050-75164",
+   "output_tokens": 139.0
+  },
+  "xhigh/12/kept/high": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 62.0
+  },
+  "xhigh/12/kept/low": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 62.0
+  },
+  "xhigh/12/kept/xhigh": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 62.0
+  },
+  "xhigh/12/stripped/high": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 62.5
+  },
+  "xhigh/12/stripped/low": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 62.0
+  },
+  "xhigh/12/stripped/xhigh": {
+   "n": 6,
+   "n_messages": 11,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 62.0
+  },
+  "xhigh/40/kept/high": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 0.0,
+   "thought": 2,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 165.0
+  },
+  "xhigh/40/kept/low": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 158.0,
+   "thought": 3,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 108.0
+  },
+  "xhigh/40/kept/xhigh": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 444.0,
+   "thought": 5,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 143.5
+  },
+  "xhigh/40/stripped/high": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 0.0,
+   "thought": 1,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 77.5
+  },
+  "xhigh/40/stripped/low": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 93.5
+  },
+  "xhigh/40/stripped/xhigh": {
+   "n": 6,
+   "n_messages": 39,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 69.0
+  },
+  "xhigh/80/kept/high": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 521.5,
+   "thought": 6,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 333.0
+  },
+  "xhigh/80/kept/low": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 246.0,
+   "thought": 6,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 263.5
+  },
+  "xhigh/80/kept/xhigh": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 584.0,
+   "thought": 6,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 329.0
+  },
+  "xhigh/80/stripped/high": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 75.0
+  },
+  "xhigh/80/stripped/low": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 69.5
+  },
+  "xhigh/80/stripped/xhigh": {
+   "n": 6,
+   "n_messages": 79,
+   "median": 0.0,
+   "thought": 0,
+   "source": "real-578-import-tool-pairing-20261207-165348-82499",
+   "output_tokens": 83.5
+  }
+ }
+}

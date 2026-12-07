@@ -1,0 +1,33 @@
+...................................F                                     [100%]
+=================================== FAILURES ===================================
+_ TestConcurrentAgentIsolation.test_separate_claude_sessions_use_separate_state_files _
+
+self = <tests.test_hooks.TestConcurrentAgentIsolation testMethod=test_separate_claude_sessions_use_separate_state_files>
+
+    def test_separate_claude_sessions_use_separate_state_files(self):
+        """Two Claude Code sessions must write to different .active-session files."""
+        # Agent 1
+        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent1session00001"
+        handle_session_start({"session_id": "agent1session00001", "source": "startup"})
+        sid1 = _read_active_session()
+    
+        # Agent 2
+        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent2session00002"
+        handle_session_start({"session_id": "agent2session00002", "source": "startup"})
+        sid2 = _read_active_session()
+    
+        self.assertNotEqual(sid1, sid2)
+    
+        # Switch back to agent 1 — its session must still be intact
+        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent1session00001"
+>       self.assertEqual(_read_active_session(), sid1)
+E       AssertionError: 'agent2session000' != 'agent1session000'
+E       - agent2session000
+E       ?      ^
+E       + agent1session000
+E       ?      ^
+
+tests/test_hooks.py:470: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hooks.py::TestConcurrentAgentIsolation::test_separate_claude_sessions_use_separate_state_files
+1 failed, 35 passed in 0.65s

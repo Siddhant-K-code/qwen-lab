@@ -1,0 +1,1642 @@
+diff --git a/src/agent_trace/decorator.py b/src/agent_trace/decorator.py
+index 58a900d..8fe2a70 100644
+--- a/src/agent_trace/decorator.py
++++ b/src/agent_trace/decorator.py
+@@ -13,23 +13,59 @@ For agents that don't use MCP, wrap your tool functions:
+         return x * 2
+ 
+ Every call to a traced function is logged to the active session.
++
++The active session is scoped to the current context (thread or asyncio
++task) and falls back to a process-wide default, so several agents can trace
++concurrently in one interpreter without writing into each other's sessions.
++Each context that calls ``start_session`` gets its own session; contexts that
++do not inherit whatever session was ambient where they were spawned.
+ """
+ 
+ from __future__ import annotations
+ 
++import contextlib
++import contextvars
+ import functools
+ import inspect
++import threading
+ import time
+-from typing import Any, Callable
++from dataclasses import dataclass
++from typing import Any, Callable, Iterator
+ 
+ from .models import EventType, SessionMeta, TraceEvent
+ from .redact import redact_data
+ from .store import TraceStore
+ 
+-# module-level active session
+-_active_store: TraceStore | None = None
+-_active_session: SessionMeta | None = None
+-_active_redact: bool = False
++
++@dataclass
++class _ActiveState:
++    """The session a traced call should be attributed to."""
++
++    store: TraceStore | None = None
++    session: SessionMeta | None = None
++    redact: bool = False
++
++
++# Ambient session, inherited by contexts that never called start_session.
++# Mutated in place so threads already holding a reference stay consistent.
++_ambient = _ActiveState()
++
++# Per-context override. A ContextVar gives each thread *and* each asyncio task
++# its own slot, so two agents running concurrently cannot clobber one another.
++_context_state: contextvars.ContextVar[_ActiveState | None] = contextvars.ContextVar(
++    "agent_trace_active_state", default=None
++)
++
++# Guards the in-place mutation of _ambient against concurrent start/end calls.
++_ambient_lock = threading.RLock()
++
++# Guards session counters, which threads sharing an ambient session mutate.
++_counter_lock = threading.Lock()
++
++
++def _state() -> _ActiveState:
++    """Return the active state for the current context."""
++    return _context_state.get() or _ambient
+ 
+ 
+ def start_session(
+@@ -37,66 +73,112 @@ def start_session(
+     trace_dir: str = ".agent-traces",
+     redact: bool = False,
+ ) -> str:
+-    """Start a new trace session. Returns the session ID."""
+-    global _active_store, _active_session, _active_redact
++    """Start a new trace session for the current context. Returns the session ID.
+ 
+-    _active_store = TraceStore(trace_dir)
+-    _active_session = SessionMeta(agent_name=name)
+-    _active_redact = redact
+-    _active_store.create_session(_active_session)
++    Also becomes the ambient session, so worker threads and asyncio tasks
++    spawned afterwards inherit it unless they start one of their own.
++    """
++    store = TraceStore(trace_dir)
++    session = SessionMeta(agent_name=name)
++    store.create_session(session)
++
++    state = _ActiveState(store=store, session=session, redact=redact)
++    _context_state.set(state)
++
++    with _ambient_lock:
++        if _ambient.session is None:
++            # Adopt as ambient only when nothing is running, so a second
++            # concurrent agent does not steal the session from the first.
++            _ambient.store = store
++            _ambient.session = session
++            _ambient.redact = redact
+ 
+     event = TraceEvent(
+         event_type=EventType.SESSION_START,
+-        session_id=_active_session.session_id,
++        session_id=session.session_id,
+         data={"agent_name": name},
+     )
+-    _active_store.append_event(_active_session.session_id, event)
++    store.append_event(session.session_id, event)
+ 
+-    return _active_session.session_id
++    return session.session_id
+ 
+ 
+ def end_session() -> SessionMeta | None:
+-    """End the active trace session. Returns session metadata."""
+-    global _active_store, _active_session
+-
+-    if not _active_store or not _active_session:
++    """End the active trace session for the current context. Returns its metadata."""
++    state = _state()
++    if not state.store or not state.session:
+         return None
+ 
+-    _active_session.ended_at = time.time()
+-    _active_session.total_duration_ms = (
+-        _active_session.ended_at - _active_session.started_at
+-    ) * 1000
++    session = state.session
++    session.ended_at = time.time()
++    session.total_duration_ms = (session.ended_at - session.started_at) * 1000
+ 
+     event = TraceEvent(
+         event_type=EventType.SESSION_END,
+-        session_id=_active_session.session_id,
++        session_id=session.session_id,
+         data={
+-            "duration_ms": _active_session.total_duration_ms,
+-            "tool_calls": _active_session.tool_calls,
+-            "errors": _active_session.errors,
++            "duration_ms": session.total_duration_ms,
++            "tool_calls": session.tool_calls,
++            "errors": session.errors,
+         },
+     )
+-    _active_store.append_event(_active_session.session_id, event)
+-    _active_store.update_meta(_active_session)
++    state.store.append_event(session.session_id, event)
++    state.store.update_meta(session)
+ 
+-    meta = _active_session
+-    _active_store = None
+-    _active_session = None
+-    _active_redact = False
+-    return meta
++    _context_state.set(_ActiveState())
++
++    with _ambient_lock:
++        # Only release the ambient slot if it still points at this session;
++        # another context may have replaced it since.
++        if _ambient.session is session:
++            _ambient.store = None
++            _ambient.session = None
++            _ambient.redact = False
++
++    return session
++
++
++@contextlib.contextmanager
++def traced_session(
++    name: str = "",
++    trace_dir: str = ".agent-traces",
++    redact: bool = False,
++) -> Iterator[str]:
++    """Context manager wrapping start_session/end_session.
++
++    Gives each concurrent agent or worker its own scoped session::
++
++        with traced_session(name="worker-1") as session_id:
++            run_agent()
++    """
++    session_id = start_session(name=name, trace_dir=trace_dir, redact=redact)
++    try:
++        yield session_id
++    finally:
++        end_session()
+ 
+ 
+ def _emit_event(event: TraceEvent) -> None:
+-    if _active_store and _active_session:
+-        event.session_id = _active_session.session_id
+-        if _active_redact:
++    state = _state()
++    if state.store and state.session:
++        event.session_id = state.session.session_id
++        if state.redact:
+             event.data = redact_data(event.data)
+-        _active_store.append_event(_active_session.session_id, event)
++        state.store.append_event(state.session.session_id, event)
++
++        # Threads sharing an ambient session increment the same counters.
++        if event.event_type in (EventType.TOOL_CALL, EventType.ERROR):
++            field = (
++                "tool_calls" if event.event_type == EventType.TOOL_CALL else "errors"
++            )
++            with _counter_lock:
++                setattr(state.session, field, getattr(state.session, field) + 1)
++
+ 
+-        if event.event_type == EventType.TOOL_CALL:
+-            _active_session.tool_calls += 1
+-        elif event.event_type == EventType.ERROR:
+-            _active_session.errors += 1
++def _bump(session: SessionMeta, field: str) -> None:
++    """Increment a counter on *session*, safe for threads sharing it."""
++    with _counter_lock:
++        setattr(session, field, getattr(session, field) + 1)
+ 
+ 
+ def trace_tool(_func: Callable | None = None, *, name: str = ""):
+@@ -198,8 +280,9 @@ def trace_llm_call(_func: Callable | None = None, *, name: str = ""):
+             )
+             _emit_event(req_event)
+ 
+-            if _active_session:
+-                _active_session.llm_requests += 1
++            state = _state()
++            if state.session:
++                _bump(state.session, "llm_requests")
+ 
+             start = time.time()
+             try:
+diff --git a/src/agent_trace/hooks.py b/src/agent_trace/hooks.py
+index dac1d0c..b3688bf 100644
+--- a/src/agent_trace/hooks.py
++++ b/src/agent_trace/hooks.py
+@@ -34,7 +34,13 @@ it to a TraceEvent, and appends it to the active session's trace store.
+ 
+ Session state is tracked via a file at .agent-traces/.active-session so
+ that PreToolUse and PostToolUse hooks (which run as separate processes)
+-can find the current session.
++can find the current session. Every hook payload also carries its own
++``session_id``, which is preferred when present so that concurrent Claude
++Code sessions sharing one trace directory do not overwrite each other.
++
++In-flight tool calls live in .agent-traces/.pending-calls.json, keyed by a
++*unique call ID* rather than by tool name, so two calls to the same tool
++that are in flight at the same time keep separate state.
+ """
+ 
+ from __future__ import annotations
+@@ -48,12 +54,27 @@ from pathlib import Path
+ from .models import EventType, SessionMeta, TraceEvent
+ from .attribution import collect_attribution
+ from .redact import redact_data
+-from .store import TraceStore
++from .store import TraceStore, file_lock, write_atomic
+ 
+ # Pending tool calls are tracked in a file so separate hook processes
+ # can link PostToolUse back to PreToolUse for latency measurement.
++#
++# Keys are unique per call, never the tool name: concurrent agents and
++# repeated same-tool calls must not overwrite each other's in-flight state.
+ _PENDING_FILE = ".pending-calls.json"
+ 
++# Pending entries older than this are dropped on write, so a tool call whose
++# PostToolUse never arrives cannot leak state into a later session.
++_PENDING_MAX_AGE_S = 3600.0
++
++# The pending file is read-modify-written by several hook processes at once.
++# The lock is best-effort: if it cannot be taken we proceed unlocked rather
++# than block or fail, because a lost trace is better than a broken hook.
++_PENDING_LOCK_TIMEOUT_S = 2.0
++
++# Hook payload fields that can carry a unique per-call identifier.
++_CALL_ID_FIELDS = ("tool_use_id", "toolUseId", "tool_call_id", "call_id")
++
+ 
+ def _get_store_dir() -> str:
+     return os.environ.get("AGENT_TRACE_DIR", ".agent-traces")
+@@ -94,9 +115,7 @@ def _read_active_session() -> str | None:
+ 
+ 
+ def _write_active_session(session_id: str) -> None:
+-    path = _active_session_path()
+-    path.parent.mkdir(parents=True, exist_ok=True)
+-    path.write_text(session_id)
++    write_atomic(_active_session_path(), session_id)
+ 
+ 
+ def _clear_active_session() -> None:
+@@ -105,20 +124,225 @@ def _clear_active_session() -> None:
+         path.unlink()
+ 
+ 
++def _resolve_session(store: TraceStore, input_data: dict) -> str | None:
++    """Return the session this hook payload belongs to.
++
++    Prefers the ``session_id`` carried by the payload itself, mapped the same
++    way ``handle_session_start`` maps it. Concurrent Claude Code sessions that
++    share a trace directory each resolve to their own session instead of
++    fighting over the single ``.active-session`` pointer. Falls back to that
++    pointer when the payload carries no usable session ID.
++    """
++    raw = input_data.get("session_id")
++    if isinstance(raw, str) and raw.strip():
++        candidate = raw.strip()[:16]
++        if store.session_exists(candidate):
++            return candidate
++    return _read_active_session()
++
++
++def _extract_call_id(input_data: dict) -> str:
++    """Return the harness-supplied unique ID for this tool call, or ""."""
++    for field in _CALL_ID_FIELDS:
++        value = input_data.get(field)
++        if isinstance(value, bool) or not isinstance(value, (str, int)):
++            continue
++        text = str(value).strip()
++        if text:
++            return text
++    return ""
++
++
+ def _read_pending_calls() -> dict:
+     path = _pending_calls_path()
+     if path.exists():
+         try:
+-            return json.loads(path.read_text())
++            data = json.loads(path.read_text())
+         except (json.JSONDecodeError, OSError):
+             return {}
++        return data if isinstance(data, dict) else {}
+     return {}
+ 
+ 
+ def _write_pending_calls(calls: dict) -> None:
+-    path = _pending_calls_path()
+-    path.parent.mkdir(parents=True, exist_ok=True)
+-    path.write_text(json.dumps(calls))
++    write_atomic(_pending_calls_path(), json.dumps(calls))
++
++
++def _entry_timestamp(entry: object) -> float | None:
++    if isinstance(entry, dict):
++        ts = entry.get("timestamp")
++        if isinstance(ts, (int, float)) and not isinstance(ts, bool):
++            return float(ts)
++    return None
++
++
++def _entry_tool_name(key: str, entry: object) -> str:
++    """Tool name for a pending entry.
++
++    Entries written by this version carry ``tool_name``. Files left behind by
++    older versions are keyed by the bare tool name and have no such field, so
++    the key itself is the tool name.
++    """
++    if isinstance(entry, dict) and isinstance(entry.get("tool_name"), str):
++        return entry["tool_name"]
++    return key.split("#", 1)[0]
++
++
++def _next_seq(pending: dict, tool_name: str) -> int:
++    """One past the highest sequence number used for *tool_name*."""
++    highest = 0
++    for entry in pending.values():
++        if isinstance(entry, dict) and entry.get("tool_name") == tool_name:
++            seq = entry.get("seq")
++            if isinstance(seq, int) and not isinstance(seq, bool) and seq > highest:
++                highest = seq
++    return highest + 1
++
++
++def _new_pending_key(tool_name: str, call_id: str, seq: int) -> str:
++    """Build a key that cannot collide with another in-flight call.
++
++    The harness call ID is unique per call and is used verbatim when present.
++    Without one, fall back to ``<tool>#<seq>`` where *seq* counts the calls of
++    that tool already in flight — so a second ``Bash`` call gets ``Bash#1``
++    while the first is still running.
++    """
++    if call_id:
++        return call_id
++    return f"{tool_name}#{seq}"
++
++
++def _is_identified(entry: object) -> bool:
++    """True when this entry was recorded with a harness call ID."""
++    return isinstance(entry, dict) and bool(entry.get("call_id"))
++
++
++def _has_call_id(pending: dict, tool_name: str) -> bool:
++    """True when any in-flight call for *tool_name* was recorded with an ID."""
++    return any(
++        _entry_tool_name(k, v) == tool_name and _is_identified(v)
++        for k, v in pending.items()
++    )
++
++
++def _oldest_pending(pending: dict, tool_name: str) -> tuple[str | None, dict | None]:
++    """Return the oldest in-flight entry for *tool_name*, in FIFO order.
++
++    Used when the result cannot be matched to a call by ID: taking the oldest
++    keeps parallel same-tool calls from collapsing onto a single entry.
++    """
++    candidates = [
++        (key, entry)
++        for key, entry in pending.items()
++        if _entry_tool_name(key, entry) == tool_name
++    ]
++    if not candidates:
++        return None, None
++
++    def _order(item: tuple[str, object]) -> tuple[float, int, str]:
++        key, entry = item
++        ts = _entry_timestamp(entry)
++        seq = entry.get("seq") if isinstance(entry, dict) else None
++        return (
++            ts if ts is not None else float("inf"),
++            seq if isinstance(seq, int) and not isinstance(seq, bool) else 0,
++            key,
++        )
++
++    key, entry = min(candidates, key=_order)
++    return key, pending.pop(key)
++
++
++def _pop_pending_call(
++    pending: dict, tool_name: str, call_id: str
++) -> tuple[str | None, dict | None]:
++    """Remove and return ``(key, entry)`` for the call this result belongs to.
++
++    Matching order:
++
++    1. the harness call ID, used as the pending key or stored on the entry;
++    2. the oldest in-flight call for the same tool name when the result carries
++       no call ID;
++    3. otherwise the oldest call that was itself recorded without a call ID —
++       a pending file written before call IDs existed, or a PreToolUse payload
++       that omitted one. An identified call is never stolen by an unidentified
++       result.
++    """
++    if call_id:
++        for key, entry in list(pending.items()):
++            if key == call_id or (
++                isinstance(entry, dict) and entry.get("call_id") == call_id
++            ):
++                return key, pending.pop(key)
++
++        if not _has_call_id(pending, tool_name):
++            return _oldest_pending(pending, tool_name)
++
++        # Only fall back to calls we could not identify at PreToolUse time.
++        unidentified = {
++            k: v
++            for k, v in pending.items()
++            if _entry_tool_name(k, v) == tool_name and not _is_identified(v)
++        }
++        if unidentified:
++            return _oldest_pending(unidentified, tool_name)
++        return None, None
++
++    return _oldest_pending(pending, tool_name)
++
++
++def _prune_pending(pending: dict) -> None:
++    """Drop entries that can no longer be matched to a result.
++
++    Removes malformed entries and anything older than ``_PENDING_MAX_AGE_S``,
++    so a tool call whose PostToolUse never arrives cannot accumulate.
++    """
++    cutoff = time.time() - _PENDING_MAX_AGE_S
++    stale = []
++    for key, entry in pending.items():
++        if not isinstance(entry, dict):
++            stale.append(key)
++            continue
++        ts = _entry_timestamp(entry)
++        if ts is None or ts < cutoff:
++            stale.append(key)
++    for key in stale:
++        pending.pop(key, None)
++
++
++def _update_pending(mutate) -> object:
++    """Read the pending file, let *mutate* change it in place, write it back.
++
++    Runs under a lock so hook processes tracing into the same directory cannot
++    lose each other's in-flight calls, and writes atomically so a reader never
++    sees a half-written document. Returns whatever *mutate* returns.
++    """
++    with file_lock(_pending_calls_path(), timeout=_PENDING_LOCK_TIMEOUT_S):
++        pending = _read_pending_calls()
++        result = mutate(pending)
++        _prune_pending(pending)
++        _write_pending_calls(pending)
++        return result
++
++
++def _drop_pending_for_session(session_id: str) -> None:
++    """Clear pending state belonging to *session_id* and to pre-keying files.
++
++    Only this session's entries are removed: another agent tracing into the
++    same directory may have calls in flight, and wiping those would break
++    their parent_id linkage. Entries with no ``session_id`` were written by
++    older versions that keyed by tool name and cannot be attributed, so they
++    go too — leaving them would let a stale entry win the FIFO match below.
++    """
++    def _drop(pending: dict) -> None:
++        for key in [
++            k
++            for k, v in pending.items()
++            if not isinstance(v, dict) or v.get("session_id", "") in ("", session_id)
++        ]:
++            pending.pop(key, None)
++
++    _update_pending(_drop)
+ 
+ 
+ def _read_stdin() -> dict:
+@@ -154,7 +378,7 @@ def handle_session_start(input_data: dict) -> None:
+ 
+     store.create_session(meta)
+     _write_active_session(meta.session_id)
+-    _write_pending_calls({})
++    _drop_pending_for_session(meta.session_id)
+ 
+     event_data = {
+         "mode": "claude-code-hooks",
+@@ -177,7 +401,7 @@ def handle_session_start(input_data: dict) -> None:
+ def handle_session_end(input_data: dict) -> None:
+     """Handle SessionEnd hook event."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    session_id = _resolve_session(store, input_data)
+     if not session_id:
+         return
+ 
+@@ -186,7 +410,7 @@ def handle_session_end(input_data: dict) -> None:
+         meta.ended_at = time.time()
+         meta.total_duration_ms = (meta.ended_at - meta.started_at) * 1000
+ 
+-        _write_event(store, 
++        _write_event(store,
+             session_id,
+             TraceEvent(
+                 event_type=EventType.SESSION_END,
+@@ -196,19 +420,25 @@ def handle_session_end(input_data: dict) -> None:
+         )
+         store.update_meta(meta)
+ 
+-    _clear_active_session()
++    _drop_pending_for_session(session_id)
++
++    # Only drop the pointer when it still refers to the session that ended;
++    # a concurrent session may have taken it over in the meantime.
++    if _read_active_session() == session_id:
++        _clear_active_session()
+ 
+ 
+ def handle_pre_tool(input_data: dict) -> None:
+     """Handle PreToolUse hook event. Logs tool_call and tracks pending calls."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    session_id = _resolve_session(store, input_data)
+     if not session_id:
+         return
+ 
+     redact = _should_redact()
+     tool_name = input_data.get("tool_name", "unknown")
+     tool_input = input_data.get("tool_input", {})
++    call_id = _extract_call_id(input_data)
+ 
+     event_data = {
+         "tool_name": tool_name,
+@@ -216,6 +446,10 @@ def handle_pre_tool(input_data: dict) -> None:
+     }
+     if redact:
+         event_data = redact_data(event_data)
++    if call_id:
++        # Kept out of the event payload's redaction path: it is an opaque
++        # correlation ID, and trace readers use it to pair calls with results.
++        event_data["tool_use_id"] = call_id
+ 
+     event = TraceEvent(
+         event_type=EventType.TOOL_CALL,
+@@ -224,25 +458,30 @@ def handle_pre_tool(input_data: dict) -> None:
+     )
+     _write_event(store, session_id, event)
+ 
+-    # Update meta
+-    meta = store.load_meta(session_id)
+-    if meta:
+-        meta.tool_calls += 1
+-        store.update_meta(meta)
++    # Locked read-modify-write: concurrent hooks into the same session would
++    # otherwise each read the same counter and lose each other's increment.
++    store.bump_counter(session_id, "tool_calls")
++
++    # Track the in-flight call under a unique key so a second call to the same
++    # tool cannot overwrite it before its result arrives.
++    def _add(pending: dict) -> None:
++        seq = _next_seq(pending, tool_name)
++        pending[_new_pending_key(tool_name, call_id, seq)] = {
++            "event_id": event.event_id,
++            "timestamp": event.timestamp,
++            "tool_name": tool_name,
++            "call_id": call_id,
++            "session_id": session_id,
++            "seq": seq,
++        }
+ 
+-    # Track pending call for latency measurement
+-    pending = _read_pending_calls()
+-    pending[tool_name] = {
+-        "event_id": event.event_id,
+-        "timestamp": event.timestamp,
+-    }
+-    _write_pending_calls(pending)
++    _update_pending(_add)
+ 
+ 
+ def handle_user_prompt(input_data: dict) -> None:
+     """Handle UserPromptSubmit hook event. Logs the user's prompt."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    session_id = _resolve_session(store, input_data)
+     if not session_id:
+         return
+ 
+@@ -266,7 +505,7 @@ def handle_user_prompt(input_data: dict) -> None:
+ def handle_stop(input_data: dict) -> None:
+     """Handle Stop hook event. Logs the assistant's final response."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    session_id = _resolve_session(store, input_data)
+     if not session_id:
+         return
+ 
+@@ -297,13 +536,14 @@ def handle_stop(input_data: dict) -> None:
+ def handle_post_tool(input_data: dict, failed: bool = False) -> None:
+     """Handle PostToolUse / PostToolUseFailure hook event."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    session_id = _resolve_session(store, input_data)
+     if not session_id:
+         return
+ 
+     redact = _should_redact()
+     tool_name = input_data.get("tool_name", "unknown")
+     tool_output = input_data.get("tool_output", "")
++    call_id = _extract_call_id(input_data)
+ 
+     if failed:
+         event_type = EventType.ERROR
+@@ -325,6 +565,8 @@ def handle_post_tool(input_data: dict, failed: bool = False) -> None:
+ 
+     if redact:
+         event_data = redact_data(event_data)
++    if call_id:
++        event_data["tool_use_id"] = call_id
+ 
+     event = TraceEvent(
+         event_type=event_type,
+@@ -332,22 +574,25 @@ def handle_post_tool(input_data: dict, failed: bool = False) -> None:
+         data=event_data,
+     )
+ 
+-    # Link to pending call for latency
+-    pending = _read_pending_calls()
+-    call_info = pending.pop(tool_name, None)
+-    if call_info:
+-        event.parent_id = call_info["event_id"]
+-        event.duration_ms = (event.timestamp - call_info["timestamp"]) * 1000
+-        _write_pending_calls(pending)
++    # Link back to the PreToolUse call this result belongs to, matched on the
++    # unique call ID rather than the tool name.
++    def _consume(pending: dict) -> dict | None:
++        return _pop_pending_call(pending, tool_name, call_id)[1]
++
++    call_info = _update_pending(_consume)
++    if isinstance(call_info, dict):
++        parent_id = call_info.get("event_id", "")
++        if parent_id:
++            event.parent_id = parent_id
++        started = _entry_timestamp(call_info)
++        if started is not None:
++            event.duration_ms = (event.timestamp - started) * 1000
+ 
+     _write_event(store, session_id, event)
+ 
+     # Update meta on errors
+     if failed:
+-        meta = store.load_meta(session_id)
+-        if meta:
+-            meta.errors += 1
+-            store.update_meta(meta)
++        store.bump_counter(session_id, "errors")
+ 
+ 
+ def hook_main(args: list[str]) -> None:
+diff --git a/src/agent_trace/integrations/_base.py b/src/agent_trace/integrations/_base.py
+index c73f5d7..33e52ad 100644
+--- a/src/agent_trace/integrations/_base.py
++++ b/src/agent_trace/integrations/_base.py
+@@ -3,28 +3,82 @@
+ from __future__ import annotations
+ 
+ import os
+-import time
++import threading
+ from typing import Any
+ 
+ from ..models import EventType, SessionMeta, TraceEvent
+-from ..store import TraceStore, DEFAULT_TRACE_DIR
++from ..store import TraceStore, DEFAULT_TRACE_DIR, write_atomic
++
++# Environment variable that pins every integration in a process to one session.
++# Concurrent agents that share a trace directory can each be given their own
++# session instead of racing over the shared ``.active-session`` pointer:
++#
++#     AGENT_TRACE_SESSION_ID=agent-1 python my_agent.py
++#     AGENT_TRACE_SESSION_ID=agent-2 python my_agent.py
++SESSION_ID_ENV = "AGENT_TRACE_SESSION_ID"
++
++# Serialises session creation and the ``.active-session`` write. Without it two
++# threads instrumenting at the same moment can both create a session and one
++# write wins, splitting a single agent's trace across two session directories.
++_session_lock = threading.RLock()
+ 
+ 
+ def _get_store() -> TraceStore:
+     return TraceStore(os.environ.get("AGENT_TRACE_DIR", DEFAULT_TRACE_DIR))
+ 
+ 
+-def _get_or_create_session(store: TraceStore, name: str) -> str:
+-    """Return the active session ID, creating one if needed."""
+-    active_path = store.base_dir / ".active-session"
+-    if active_path.exists():
+-        sid = active_path.read_text().strip()
+-        if sid and store.session_exists(sid):
+-            return sid
+-    meta = SessionMeta(agent_name=name)
+-    store.create_session(meta)
+-    active_path.write_text(meta.session_id)
+-    return meta.session_id
++def _active_session_path(store: TraceStore):
++    return store.base_dir / ".active-session"
++
++
++def _pinned_session_id() -> str:
++    return os.environ.get(SESSION_ID_ENV, "").strip()
++
++
++def _publish_active_session(store: TraceStore, session_id: str) -> None:
++    """Point ``.active-session`` at *session_id*, unless it already does.
++
++    Best-effort: the session directory is the source of truth, and a failure
++    here only costs the "latest session" convenience that the CLI and the VS
++    Code extension use. Skipping the write when the pointer is already correct
++    keeps this off the hot path — it is called once per traced call.
++    """
++    path = _active_session_path(store)
++    try:
++        if path.exists() and path.read_text().strip() == session_id:
++            return
++        write_atomic(path, session_id)
++    except OSError:
++        pass
++
++
++def _get_or_create_session(store: TraceStore, name: str, session_id: str = "") -> str:
++    """Return the session ID this agent logs to, creating one if needed.
++
++    Resolution order: the explicit *session_id* argument, then
++    ``AGENT_TRACE_SESSION_ID``, then the shared ``.active-session`` pointer if
++    it still names a live session, then a freshly created session.
++    """
++    pinned = session_id.strip() or _pinned_session_id()
++    if pinned:
++        # A pinned ID is honoured even when the session does not exist yet, so
++        # the caller controls the directory name and events land there.
++        with _session_lock:
++            if not store.session_exists(pinned):
++                store.create_session(SessionMeta(session_id=pinned, agent_name=name))
++            _publish_active_session(store, pinned)
++            return pinned
++
++    with _session_lock:
++        active_path = _active_session_path(store)
++        if active_path.exists():
++            existing = active_path.read_text().strip()
++            if existing and store.session_exists(existing):
++                return existing
++        meta = SessionMeta(agent_name=name)
++        store.create_session(meta)
++        _publish_active_session(store, meta.session_id)
++        return meta.session_id
+ 
+ 
+ def emit(event_type: EventType, session_id: str, store: TraceStore, **data: Any) -> None:
+@@ -35,4 +89,4 @@ def emit(event_type: EventType, session_id: str, store: TraceStore, **data: Any)
+         from ..server import send_event_to_endpoint
+         send_event_to_endpoint(ev, endpoint)
+     else:
+-        store.append_event(session_id, ev)
++        store.append_event(session_id, ev)
+\ No newline at end of file
+diff --git a/src/agent_trace/store.py b/src/agent_trace/store.py
+index 3383554..09fee26 100644
+--- a/src/agent_trace/store.py
++++ b/src/agent_trace/store.py
+@@ -11,14 +11,89 @@ NDJSON is append-only. No database. No dependencies. Just files.
+ 
+ from __future__ import annotations
+ 
++import contextlib
+ import json
+ import os
++import time
+ from pathlib import Path
+ 
+ from .models import EventType, SessionMeta, TraceEvent
+ 
+ DEFAULT_TRACE_DIR = ".agent-traces"
+ 
++# How long a read-modify-write waits for a lock before giving up, and how old
++# a lock file must be before it is treated as abandoned by a dead process.
++LOCK_TIMEOUT_S = 2.0
++LOCK_STALE_S = 30.0
++
++
++def write_atomic(path: str | Path, text: str) -> None:
++    """Write *text* to *path* so concurrent readers never see a partial file.
++
++    Writes to a sibling temp file and renames it into place. Rename is atomic
++    within a filesystem, so a reader either sees the previous contents or the
++    new ones — never a truncated JSON document. This matters because several
++    processes share a trace directory: hook scripts, instrumented agents, and
++    the CLI can all touch the same sidecar files.
++    """
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
++    try:
++        tmp.write_text(text)
++        os.replace(tmp, path)
++    except OSError:
++        with contextlib.suppress(OSError):
++            tmp.unlink()
++        raise
++
++
++@contextlib.contextmanager
++def file_lock(
++    path: str | Path,
++    timeout: float = LOCK_TIMEOUT_S,
++    stale_s: float = LOCK_STALE_S,
++):
++    """Best-effort exclusive lock guarding a read-modify-write of *path*.
++
++    Yields whether the lock was actually held. Callers must still be correct
++    without it: a stale lock (holder died mid-write) is broken, and a lock that
++    cannot be taken in *timeout* seconds is given up on rather than waited on
++    forever. Tracing must never stall or break the agent it observes.
++    """
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    lock_path = path.with_name(path.name + ".lock")
++
++    deadline = time.monotonic() + timeout
++    while True:
++        try:
++            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
++        except FileExistsError:
++            try:
++                if (time.time() - lock_path.stat().st_mtime) > stale_s:
++                    lock_path.unlink()
++                    continue
++            except OSError:
++                pass
++            if time.monotonic() >= deadline:
++                yield False
++                return
++            time.sleep(0.005)
++            continue
++        except OSError:
++            yield False
++            return
++        os.write(fd, str(os.getpid()).encode())
++        os.close(fd)
++        break
++
++    try:
++        yield True
++    finally:
++        with contextlib.suppress(OSError):
++            lock_path.unlink()
++
+ 
+ class TraceStore:
+     def __init__(self, base_dir: str | Path = DEFAULT_TRACE_DIR):
+@@ -30,7 +105,7 @@ class TraceStore:
+     def create_session(self, meta: SessionMeta) -> Path:
+         d = self._session_dir(meta.session_id)
+         d.mkdir(parents=True, exist_ok=True)
+-        (d / "meta.json").write_text(meta.to_json())
++        write_atomic(d / "meta.json", meta.to_json())
+         # create empty events file
+         (d / "events.ndjson").touch()
+         return d
+@@ -41,8 +116,29 @@ class TraceStore:
+             fh.write(event.to_json() + "\n")
+ 
+     def update_meta(self, meta: SessionMeta) -> None:
+-        f = self._session_dir(meta.session_id) / "meta.json"
+-        f.write_text(meta.to_json())
++        write_atomic(self._session_dir(meta.session_id) / "meta.json", meta.to_json())
++
++    def bump_counter(self, session_id: str, field: str, amount: int = 1) -> None:
++        """Increment an integer counter on a session's metadata, race-free.
++
++        A plain load-modify-write loses updates when two processes trace into
++        the same session at once: both read ``tool_calls=7``, both write 8.
++        The meta file is locked for the duration and written atomically, so a
++        concurrent reader never sees a half-updated document.
++        """
++        f = self._session_dir(session_id) / "meta.json"
++        if not f.exists():
++            return
++        with file_lock(f):
++            try:
++                meta = SessionMeta.from_json(f.read_text())
++            except (json.JSONDecodeError, OSError, TypeError, ValueError):
++                return
++            current = getattr(meta, field, None)
++            if isinstance(current, bool) or not isinstance(current, int):
++                return
++            setattr(meta, field, current + amount)
++            write_atomic(f, meta.to_json())
+ 
+     def load_meta(self, session_id: str) -> SessionMeta:
+         f = self._session_dir(session_id) / "meta.json"
+diff --git a/tests/test_auto_instrument.py b/tests/test_auto_instrument.py
+index d5a6487..39c9a3b 100644
+--- a/tests/test_auto_instrument.py
++++ b/tests/test_auto_instrument.py
+@@ -4,6 +4,7 @@ import io
+ import os
+ import sys
+ import tempfile
++import threading
+ import time
+ import unittest
+ from pathlib import Path
+@@ -16,7 +17,12 @@ from agent_trace.integrations import (
+     detect_and_instrument,
+     auto_instrument_from_env,
+ )
+-from agent_trace.integrations._base import _get_store, emit
++from agent_trace.integrations._base import (
++    SESSION_ID_ENV,
++    _get_or_create_session,
++    _get_store,
++    emit,
++)
+ from agent_trace.models import EventType, SessionMeta, TraceEvent
+ from agent_trace.store import TraceStore
+ 
+@@ -137,6 +143,90 @@ class TestBaseEmit(unittest.TestCase):
+         self.assertEqual(sent[0][1], "http://localhost:9999")
+ 
+ 
++# ---------------------------------------------------------------------------
++# _base._get_or_create_session
++# ---------------------------------------------------------------------------
++
++class TestBaseSessionResolution(unittest.TestCase):
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        self.store = TraceStore(self.tmpdir)
++        self._env = patch.dict(os.environ, {}, clear=False)
++        self._env.start()
++        self.addCleanup(self._env.stop)
++        os.environ.pop(SESSION_ID_ENV, None)
++
++    def test_creates_session_and_publishes_pointer(self):
++        sid = _get_or_create_session(self.store, "anthropic")
++        self.assertTrue(self.store.session_exists(sid))
++        self.assertEqual(
++            (Path(self.tmpdir) / ".active-session").read_text().strip(), sid
++        )
++        self.assertEqual(self.store.load_meta(sid).agent_name, "anthropic")
++
++    def test_reuses_existing_session(self):
++        first = _get_or_create_session(self.store, "anthropic")
++        second = _get_or_create_session(self.store, "langchain")
++        self.assertEqual(first, second)
++
++    def test_replaces_pointer_to_deleted_session(self):
++        stale = "deadbeefdeadbeef"
++        (Path(self.tmpdir) / ".active-session").write_text(stale)
++        sid = _get_or_create_session(self.store, "anthropic")
++        self.assertNotEqual(sid, stale)
++        self.assertTrue(self.store.session_exists(sid))
++
++    def test_explicit_session_id_wins(self):
++        sid = _get_or_create_session(self.store, "anthropic", session_id="pinned-1")
++        self.assertEqual(sid, "pinned-1")
++        self.assertTrue(self.store.session_exists("pinned-1"))
++
++    def test_env_pin_isolates_concurrent_agents(self):
++        """Two agents sharing a trace dir each get their own session."""
++        one = _get_or_create_session(self.store, "agent", session_id="")
++        os.environ[SESSION_ID_ENV] = "agent-one"
++        two = _get_or_create_session(self.store, "agent")
++        os.environ[SESSION_ID_ENV] = "agent-two"
++        three = _get_or_create_session(self.store, "agent")
++
++        self.assertNotEqual(one, "")
++        self.assertEqual(two, "agent-one")
++        self.assertEqual(three, "agent-two")
++        for sid in (two, three):
++            self.assertTrue(self.store.session_exists(sid))
++
++    def test_env_pin_reuses_existing_session(self):
++        os.environ[SESSION_ID_ENV] = "agent-one"
++        first = _get_or_create_session(self.store, "agent")
++        second = _get_or_create_session(self.store, "agent")
++        self.assertEqual(first, second)
++
++    def test_concurrent_callers_create_a_single_session(self):
++        results = []
++        barrier = threading.Barrier(8)
++
++        def worker():
++            barrier.wait()
++            results.append(_get_or_create_session(self.store, "anthropic"))
++
++        threads = [threading.Thread(target=worker) for _ in range(8)]
++        for t in threads:
++            t.start()
++        for t in threads:
++            t.join()
++
++        self.assertEqual(len(set(results)), 1)
++        sessions = [d for d in Path(self.tmpdir).iterdir() if d.is_dir()]
++        self.assertEqual(len(sessions), 1)
++
++    def test_pointer_write_leaves_no_temp_file(self):
++        _get_or_create_session(self.store, "anthropic")
++        leftovers = [
++            p.name for p in Path(self.tmpdir).iterdir() if p.name.endswith(".tmp")
++        ]
++        self.assertEqual(leftovers, [])
++
++
+ # ---------------------------------------------------------------------------
+ # LiteLLM integration (mock-based — no real litellm needed)
+ # ---------------------------------------------------------------------------
+diff --git a/tests/test_decorator.py b/tests/test_decorator.py
+index 9bb11f4..7e97a78 100644
+--- a/tests/test_decorator.py
++++ b/tests/test_decorator.py
+@@ -1,16 +1,20 @@
+ """Tests for the Python decorator API."""
+ 
++import asyncio
+ import os
+ import sys
+ import tempfile
++import threading
+ import unittest
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+ 
++from agent_trace import decorator
+ from agent_trace.decorator import (
+     end_session,
+     log_decision,
+     start_session,
++    traced_session,
+     trace_llm_call,
+     trace_tool,
+ )
+@@ -149,5 +153,145 @@ class TestDecorator(unittest.TestCase):
+         self.assertEqual(result, "ok")
+ 
+ 
++class TestDecoratorConcurrency(unittest.TestCase):
++    """Concurrent agents must not write into each other's sessions."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        self.store = TraceStore(self.tmpdir)
++
++        @trace_tool
++        def tool(value: str) -> str:
++            return value
++
++        self.tool = tool
++
++    def tearDown(self):
++        # Never leave an ambient session behind for the next test, and never
++        # re-end one a worker thread already closed.
++        state = decorator._state()
++        if state.session is not None and state.session.ended_at is None:
++            end_session()
++
++    def _events(self, session_id):
++        return self.store.load_events(session_id)
++
++    def _tool_calls(self, session_id):
++        return [
++            e for e in self._events(session_id) if e.event_type == EventType.TOOL_CALL
++        ]
++
++    def _label(self, event):
++        """The traced argument, unwrapped from the safe-repr storage form."""
++        return event.data["arguments"]["value"].strip("'")
++
++    def test_threads_with_own_sessions_stay_separate(self):
++        seen = {}
++        errors = []
++
++        def worker(label):
++            try:
++                with traced_session(name=label, trace_dir=self.tmpdir) as sid:
++                    self.tool(label)
++                    seen[label] = sid
++            except Exception as exc:  # pragma: no cover - failure path
++                errors.append(exc)
++
++        threads = [threading.Thread(target=worker, args=(f"agent-{i}",)) for i in range(3)]
++        for t in threads:
++            t.start()
++        for t in threads:
++            t.join()
++
++        self.assertEqual(errors, [])
++        self.assertEqual(len(seen), 3)
++        self.assertEqual(len(set(seen.values())), 3)
++
++        for label, sid in seen.items():
++            calls = self._tool_calls(sid)
++            self.assertEqual(len(calls), 1, f"{label} should own exactly one call")
++            self.assertEqual(calls[0].data["tool_name"], "tool")
++            self.assertEqual(self._label(calls[0]), label)
++            self.assertEqual(self.store.load_meta(sid).tool_calls, 1)
++
++    def test_worker_thread_inherits_ambient_session(self):
++        """A thread that never starts a session logs to the ambient one."""
++        session_id = start_session(name="main", trace_dir=self.tmpdir)
++        errors = []
++
++        def worker():
++            try:
++                self.tool("from-worker")
++            except Exception as exc:  # pragma: no cover - failure path
++                errors.append(exc)
++
++        t = threading.Thread(target=worker)
++        t.start()
++        t.join()
++
++        self.assertEqual(errors, [])
++        meta = end_session()
++        self.assertEqual(meta.tool_calls, 1)
++        self.assertEqual(
++            [self._label(c) for c in self._tool_calls(session_id)], ["from-worker"],
++        )
++
++    def test_end_session_in_one_thread_leaves_the_other_running(self):
++        session_a = start_session(name="a", trace_dir=self.tmpdir)
++        seen = {}
++
++        def worker():
++            with traced_session(name="b", trace_dir=self.tmpdir) as sid:
++                self.tool("b")
++                seen["sid"] = sid
++
++        t = threading.Thread(target=worker)
++        t.start()
++        t.join()
++
++        self.tool("a")
++        meta = end_session()
++
++        self.assertEqual(meta.session_id, session_a)
++        self.assertEqual(
++            [self._label(c) for c in self._tool_calls(session_a)], ["a"]
++        )
++        self.assertEqual(
++            [self._label(c) for c in self._tool_calls(seen["sid"])], ["b"]
++        )
++        self.assertIsNotNone(self.store.load_meta(seen["sid"]).ended_at)
++
++    def test_traced_session_ends_on_exception(self):
++        with self.assertRaises(RuntimeError):
++            with traced_session(name="boom", trace_dir=self.tmpdir) as sid:
++                raise RuntimeError("agent crashed")
++
++        meta = self.store.load_meta(sid)
++        self.assertIsNotNone(meta.ended_at)
++        # The session is closed, so later calls in this context emit nothing.
++        self.tool("after")
++        self.assertEqual(len(self._tool_calls(sid)), 0)
++
++    def test_asyncio_tasks_are_isolated(self):
++        async def worker(label):
++            with traced_session(name=label, trace_dir=self.tmpdir) as sid:
++                await asyncio.sleep(0.01)
++                self.tool(label)
++                return sid
++
++        async def run():
++            return await asyncio.gather(worker("task-a"), worker("task-b"))
++
++        sids = asyncio.run(run())
++        self.assertEqual(len(set(sids)), 2)
++
++        for label, sid in zip(("task-a", "task-b"), sids):
++            calls = self._tool_calls(sid)
++            self.assertEqual(len(calls), 1)
++            self.assertEqual(self._label(calls[0]), label)
++            # Each task closed its own session on the way out.
++            self.assertIsNotNone(self.store.load_meta(sid).ended_at)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_hooks.py b/tests/test_hooks.py
+index 0d6a87c..8494e28 100644
+--- a/tests/test_hooks.py
++++ b/tests/test_hooks.py
+@@ -4,7 +4,9 @@ import json
+ import os
+ import sys
+ import tempfile
++import time
+ import unittest
++from pathlib import Path
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+ 
+@@ -382,6 +384,251 @@ class TestPendingCalls(unittest.TestCase):
+         _clear_active_session()
+         self.assertIsNone(_read_active_session())
+ 
++    def test_write_leaves_no_temp_file(self):
++        _write_pending_calls({"a": {"event_id": "1", "timestamp": time.time()}})
++        leftovers = [p.name for p in Path(self.tmpdir).iterdir() if p.name.endswith(".tmp")]
++        self.assertEqual(leftovers, [])
++
++
++class TestPendingCallUniqueness(unittest.TestCase):
++    """Pending calls must not collide when the same tool runs twice at once."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        os.environ["AGENT_TRACE_DIR"] = self.tmpdir
++        os.environ.pop("AGENT_TRACE_REDACT", None)
++        handle_session_start({"session_id": "unique123456789", "source": "startup"})
++        self.session_id = _read_active_session()
++        self.store = TraceStore(self.tmpdir)
++
++    def tearDown(self):
++        os.environ.pop("AGENT_TRACE_DIR", None)
++
++    def _tool_calls(self, tool_name):
++        return [
++            e for e in self.store.load_events(self.session_id)
++            if e.event_type == EventType.TOOL_CALL and e.data["tool_name"] == tool_name
++        ]
++
++    def _results(self, tool_name):
++        return [
++            e for e in self.store.load_events(self.session_id)
++            if e.event_type == EventType.TOOL_RESULT and e.data["tool_name"] == tool_name
++        ]
++
++    def test_same_tool_twice_keeps_two_pending_entries(self):
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "sleep 1"}})
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "sleep 2"}})
++
++        pending = _read_pending_calls()
++        self.assertEqual(len(pending), 2)
++        self.assertEqual(
++            sorted(e["tool_name"] for e in pending.values()), ["Bash", "Bash"]
++        )
++
++    def test_same_tool_twice_links_each_result_to_its_own_call(self):
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "first"}})
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "second"}})
++        handle_post_tool({"tool_name": "Bash", "tool_output": "r1"}, failed=False)
++        handle_post_tool({"tool_name": "Bash", "tool_output": "r2"}, failed=False)
++
++        calls = self._tool_calls("Bash")
++        results = self._results("Bash")
++        self.assertEqual(len(calls), 2)
++        self.assertEqual(len(results), 2)
++        # Each result points at a different tool_call, and every call is claimed.
++        self.assertEqual(
++            sorted(r.parent_id for r in results), sorted(c.event_id for c in calls)
++        )
++        self.assertEqual(_read_pending_calls(), {})
++
++    def test_pending_keyed_by_tool_use_id_when_supplied(self):
++        handle_pre_tool(
++            {"tool_name": "Read", "tool_use_id": "tu_abc", "tool_input": {}}
++        )
++        pending = _read_pending_calls()
++        self.assertIn("tu_abc", pending)
++        self.assertEqual(pending["tu_abc"]["call_id"], "tu_abc")
++
++    def test_tool_use_id_recorded_on_events(self):
++        handle_pre_tool(
++            {"tool_name": "Read", "tool_use_id": "tu_abc", "tool_input": {}}
++        )
++        handle_post_tool(
++            {"tool_name": "Read", "tool_use_id": "tu_abc", "tool_output": "ok"},
++            failed=False,
++        )
++        self.assertEqual(self._tool_calls("Read")[0].data["tool_use_id"], "tu_abc")
++        self.assertEqual(self._results("Read")[0].data["tool_use_id"], "tu_abc")
++
++    def test_out_of_order_results_match_by_tool_use_id(self):
++        """Results arriving out of order must still link to the right call."""
++        handle_pre_tool({"tool_name": "Read", "tool_use_id": "tu_1", "tool_input": {}})
++        handle_pre_tool({"tool_name": "Read", "tool_use_id": "tu_2", "tool_input": {}})
++        handle_post_tool(
++            {"tool_name": "Read", "tool_use_id": "tu_2", "tool_output": "second"},
++            failed=False,
++        )
++        handle_post_tool(
++            {"tool_name": "Read", "tool_use_id": "tu_1", "tool_output": "first"},
++            failed=False,
++        )
++
++        calls = {c.data["tool_use_id"]: c.event_id for c in self._tool_calls("Read")}
++        for result in self._results("Read"):
++            self.assertEqual(calls[result.data["tool_use_id"]], result.parent_id)
++
++    def test_interleaved_tools_do_not_collide(self):
++        handle_pre_tool({"tool_name": "Bash", "tool_use_id": "b1", "tool_input": {}})
++        handle_pre_tool({"tool_name": "Read", "tool_use_id": "r1", "tool_input": {}})
++        handle_pre_tool({"tool_name": "Bash", "tool_use_id": "b2", "tool_input": {}})
++        self.assertEqual(len(_read_pending_calls()), 3)
++
++        handle_post_tool({"tool_name": "Bash", "tool_use_id": "b2", "tool_output": ""}, failed=False)
++        handle_post_tool({"tool_name": "Read", "tool_use_id": "r1", "tool_output": ""}, failed=False)
++        handle_post_tool({"tool_name": "Bash", "tool_use_id": "b1", "tool_output": ""}, failed=False)
++        self.assertEqual(_read_pending_calls(), {})
++
++    def test_unknown_tool_use_id_does_not_steal_another_call(self):
++        """A result for an unseen call ID must not consume an in-flight call."""
++        handle_pre_tool({"tool_name": "Bash", "tool_use_id": "b1", "tool_input": {}})
++        handle_post_tool(
++            {"tool_name": "Bash", "tool_use_id": "never-seen", "tool_output": ""},
++            failed=False,
++        )
++
++        results = self._results("Bash")
++        self.assertEqual(len(results), 1)
++        self.assertEqual(results[0].parent_id, "")
++        # b1 is still in flight and can be matched by its real ID.
++        self.assertIn("b1", _read_pending_calls())
++
++    def test_legacy_tool_name_key_still_links(self):
++        """A pending file written by an older version keeps working."""
++        _write_pending_calls(
++            {"Bash": {"event_id": "legacy-event", "timestamp": time.time()}}
++        )
++        handle_post_tool({"tool_name": "Bash", "tool_output": "done"}, failed=False)
++
++        results = self._results("Bash")
++        self.assertEqual(results[0].parent_id, "legacy-event")
++        self.assertEqual(_read_pending_calls(), {})
++
++    def test_failed_call_also_clears_its_pending_entry(self):
++        handle_pre_tool({"tool_name": "Bash", "tool_use_id": "b1", "tool_input": {}})
++        handle_post_tool(
++            {"tool_name": "Bash", "tool_use_id": "b1", "tool_output": "boom"},
++            failed=True,
++        )
++        self.assertEqual(_read_pending_calls(), {})
++        self.assertEqual(self.store.load_meta(self.session_id).errors, 1)
++
++    def test_stale_pending_entries_are_pruned(self):
++        _write_pending_calls(
++            {
++                "ancient": {"event_id": "x", "timestamp": time.time() - 7200},
++                "fresh": {"event_id": "y", "timestamp": time.time()},
++            }
++        )
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {}})
++
++        pending = _read_pending_calls()
++        self.assertNotIn("ancient", pending)
++        self.assertIn("fresh", pending)
++
++    def test_session_start_keeps_another_sessions_pending_calls(self):
++        """Starting a second session in a shared dir must not wipe the first."""
++        handle_pre_tool({"tool_name": "Bash", "tool_use_id": "b1", "tool_input": {}})
++        handle_session_start({"session_id": "other987654321", "source": "startup"})
++
++        self.assertIn("b1", _read_pending_calls())
++
++    def test_session_start_clears_its_own_stale_pending_calls(self):
++        """A resumed session drops its own in-flight state, not another's."""
++        handle_pre_tool({
++            "session_id": "unique123456789",
++            "tool_name": "Bash",
++            "tool_input": {},
++        })
++        self.assertEqual(len(_read_pending_calls()), 1)
++
++        handle_session_start({"session_id": "unique123456789", "source": "resume"})
++        self.assertEqual(_read_pending_calls(), {})
++
++
++class TestConcurrentSessionsSharedDir(unittest.TestCase):
++    """Two Claude Code sessions tracing into one directory stay separate."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        os.environ["AGENT_TRACE_DIR"] = self.tmpdir
++        os.environ.pop("AGENT_TRACE_REDACT", None)
++        self.store = TraceStore(self.tmpdir)
++
++    def tearDown(self):
++        os.environ.pop("AGENT_TRACE_DIR", None)
++
++    def test_payload_session_id_wins_over_active_session_pointer(self):
++        handle_session_start({"session_id": "agent-one-0000000", "source": "startup"})
++        first = _read_active_session()
++        handle_session_start({"session_id": "agent-two-0000000", "source": "startup"})
++        second = _read_active_session()
++        self.assertNotEqual(first, second)
++
++        # Agent one keeps tracing after agent two stole the pointer.
++        handle_pre_tool({
++            "session_id": "agent-one-0000000",
++            "tool_name": "Bash",
++            "tool_use_id": "b1",
++            "tool_input": {"command": "ls"},
++        })
++        handle_post_tool({
++            "session_id": "agent-one-0000000",
++            "tool_name": "Bash",
++            "tool_use_id": "b1",
++            "tool_output": "ok",
++        }, failed=False)
++
++        one = self.store.load_events(first)
++        two = self.store.load_events(second)
++        self.assertEqual(
++            len([e for e in one if e.event_type == EventType.TOOL_CALL]), 1
++        )
++        self.assertEqual(
++            len([e for e in two if e.event_type == EventType.TOOL_CALL]), 0
++        )
++        # The result links to its own call, not to agent two's session.
++        result = [e for e in one if e.event_type == EventType.TOOL_RESULT][0]
++        call = [e for e in one if e.event_type == EventType.TOOL_CALL][0]
++        self.assertEqual(result.parent_id, call.event_id)
++
++    def test_unknown_payload_session_falls_back_to_pointer(self):
++        handle_session_start({"session_id": "agent-one-0000000", "source": "startup"})
++        sid = _read_active_session()
++
++        handle_pre_tool({
++            "session_id": "does-not-exist-00",
++            "tool_name": "Bash",
++            "tool_input": {},
++        })
++        self.assertEqual(
++            len([e for e in self.store.load_events(sid)
++                 if e.event_type == EventType.TOOL_CALL]), 1
++        )
++
++    def test_session_end_only_clears_pointer_it_owns(self):
++        handle_session_start({"session_id": "agent-one-0000000", "source": "startup"})
++        first = _read_active_session()
++        handle_session_start({"session_id": "agent-two-0000000", "source": "startup"})
++        second = _read_active_session()
++
++        handle_session_end({"session_id": "agent-one-0000000"})
++        self.assertEqual(_read_active_session(), second)
++        self.assertIsNotNone(self.store.load_meta(first).ended_at)
++
++        handle_session_end({"session_id": "agent-two-0000000"})
++        self.assertIsNone(_read_active_session())
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_store.py b/tests/test_store.py
+index 2c2436b..fb51346 100644
+--- a/tests/test_store.py
++++ b/tests/test_store.py
+@@ -3,12 +3,15 @@
+ import os
+ import sys
+ import tempfile
++import threading
++import time
+ import unittest
++from pathlib import Path
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+ 
+ from agent_trace.models import EventType, SessionMeta, TraceEvent
+-from agent_trace.store import TraceStore
++from agent_trace.store import TraceStore, file_lock, write_atomic
+ 
+ 
+ class TestTraceStore(unittest.TestCase):
+@@ -152,5 +155,124 @@ class TestTraceStore(unittest.TestCase):
+         self.assertEqual(events, [])
+ 
+ 
++class TestConcurrentStoreAccess(unittest.TestCase):
++    """Several processes share a trace directory; writes must not corrupt it."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        self.store = TraceStore(self.tmpdir)
++        self.meta = SessionMeta(agent_name="test-agent")
++        self.store.create_session(self.meta)
++
++    def test_bump_counter_increments(self):
++        self.store.bump_counter(self.meta.session_id, "tool_calls")
++        self.store.bump_counter(self.meta.session_id, "tool_calls", 4)
++        self.store.bump_counter(self.meta.session_id, "errors")
++
++        loaded = self.store.load_meta(self.meta.session_id)
++        self.assertEqual(loaded.tool_calls, 5)
++        self.assertEqual(loaded.errors, 1)
++
++    def test_bump_counter_missing_session_is_noop(self):
++        self.store.bump_counter("no-such-session", "tool_calls")  # must not raise
++
++    def test_bump_counter_ignores_unknown_field(self):
++        self.store.bump_counter(self.meta.session_id, "not_a_field")
++        self.assertEqual(
++            self.store.load_meta(self.meta.session_id).tool_calls, 0
++        )
++
++    def test_concurrent_bumps_lose_no_updates(self):
++        threads = []
++        barrier = threading.Barrier(8)
++
++        def worker():
++            barrier.wait()
++            for _ in range(10):
++                self.store.bump_counter(self.meta.session_id, "tool_calls")
++
++        threads = [threading.Thread(target=worker) for _ in range(8)]
++        for t in threads:
++            t.start()
++        for t in threads:
++            t.join()
++
++        self.assertEqual(self.store.load_meta(self.meta.session_id).tool_calls, 80)
++
++    def test_meta_stays_valid_under_concurrent_writes(self):
++        """A reader must never see a truncated meta.json."""
++        errors = []
++        stop = threading.Event()
++
++        def reader():
++            while not stop.is_set():
++                try:
++                    self.store.load_meta(self.meta.session_id)
++                except Exception as exc:
++                    errors.append(exc)
++                    return
++
++        def writer():
++            for i in range(40):
++                self.store.bump_counter(self.meta.session_id, "tool_calls", 1)
++                self.store.update_meta(
++                    SessionMeta(
++                        session_id=self.meta.session_id,
++                        agent_name=f"agent-{i}",
++                        command="c" * 4000,
++                    )
++                )
++
++        reader_thread = threading.Thread(target=reader)
++        reader_thread.start()
++        writer()
++        stop.set()
++        reader_thread.join()
++
++        self.assertEqual(errors, [])
++        # No partial-write debris left behind.
++        leftovers = [p.name for p in Path(self.tmpdir).rglob("*.tmp")]
++        self.assertEqual(leftovers, [])
++
++    def test_write_atomic_replaces_content(self):
++        path = Path(self.tmpdir) / "sub" / "file.json"
++        write_atomic(path, "first")
++        write_atomic(path, "second")
++        self.assertEqual(path.read_text(), "second")
++        self.assertEqual([p.name for p in path.parent.iterdir()], ["file.json"])
++
++    def test_file_lock_releases_after_use(self):
++        path = Path(self.tmpdir) / "data.json"
++        with file_lock(path) as held:
++            self.assertTrue(held)
++            self.assertTrue((Path(self.tmpdir) / "data.json.lock").exists())
++        self.assertFalse((Path(self.tmpdir) / "data.json.lock").exists())
++
++    def test_file_lock_gives_up_rather_than_blocking_forever(self):
++        path = Path(self.tmpdir) / "data.json"
++        lock = path.with_name(path.name + ".lock")
++        lock.write_text("held-by-another-process")  # fresh, so not stale
++
++        started = time.monotonic()
++        with file_lock(path, timeout=0.2) as held:
++            elapsed = time.monotonic() - started
++            self.assertFalse(held)
++            self.assertGreaterEqual(elapsed, 0.15)
++            self.assertLess(elapsed, 5.0)
++        # Giving up must not delete somebody else's lock.
++        self.assertTrue(lock.exists())
++
++    def test_file_lock_breaks_an_abandoned_lock(self):
++        path = Path(self.tmpdir) / "data.json"
++        lock = path.with_name(path.name + ".lock")
++        lock.write_text("held-by-a-dead-process")
++        old = time.time() - 3600
++        os.utime(lock, (old, old))
++
++        with file_lock(path, timeout=0.2, stale_s=30.0) as held:
++            self.assertTrue(held)
++        self.assertFalse(lock.exists())
++
++
+ if __name__ == "__main__":
+     unittest.main()

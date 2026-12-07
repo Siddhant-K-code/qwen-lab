@@ -1,0 +1,5 @@
+{"task":"real-149-hooks-pending-call-ids","pass":false,"tests_passed":32,"tests_failed":4}
+{"task":"real-564-import-usage-cost-otlp","pass":false,"tests_passed":202,"tests_failed":16}
+{"task":"real-566-import-refuse-non-claude","pass":false,"tests_passed":151,"tests_failed":5}
+{"task":"real-576-hook-result-json","pass":false,"tests_passed":83,"tests_failed":21}
+{"task":"real-578-import-tool-pairing","pass":false,"tests_passed":158,"tests_failed":14}
